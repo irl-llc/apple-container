@@ -56,6 +56,11 @@ class TestCLIStatsCommand: CLITest {
             #expect(memory.workingSetBytes > 0, "working set should be non-zero")
             #expect(memory.workingSetBytes <= memory.usageBytes, "working set should not exceed usage")
             #expect(memory.availableBytes > 0, "available bytes should be non-zero")
+            #expect(memory.rssBytes > 0, "rss should be non-zero for a running container")
+            #expect(memory.pageFaults > 0, "page faults should be non-zero")
+
+            let swap = try #require(stats[0].swap, "swap stats should be present")
+            #expect(swap.limitBytes > 0, "swap limit should be non-zero")
         }
     }
 
