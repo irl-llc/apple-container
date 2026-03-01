@@ -81,6 +81,28 @@ public struct ContainerStats: Sendable, Codable {
         }
     }
 
+    /// OOM and memory-pressure event counters from cgroup2 memory.events.
+    public struct MemoryEvents: Sendable, Codable {
+        /// Times cgroup reclaimed due to low memory.
+        public var low: UInt64
+        /// Times cgroup exceeded high memory limit.
+        public var high: UInt64
+        /// Times cgroup hit max memory limit.
+        public var max: UInt64
+        /// Times cgroup triggered OOM.
+        public var oom: UInt64
+        /// Processes killed by OOM killer.
+        public var oomKill: UInt64
+
+        public init(low: UInt64, high: UInt64, max: UInt64, oom: UInt64, oomKill: UInt64) {
+            self.low = low
+            self.high = high
+            self.max = max
+            self.oom = oom
+            self.oomKill = oomKill
+        }
+    }
+
     /// Container ID
     public var id: String
     /// Physical memory usage in bytes
@@ -91,6 +113,8 @@ public struct ContainerStats: Sendable, Codable {
     public var memory: Memory?
     /// Swap usage statistics.
     public var swap: Swap?
+    /// OOM and memory-pressure event counters.
+    public var memoryEvents: MemoryEvents?
     /// CPU usage in microseconds
     public var cpuUsageUsec: UInt64?
     /// Network received bytes (sum of all interfaces)
@@ -110,6 +134,7 @@ public struct ContainerStats: Sendable, Codable {
         memoryLimitBytes: UInt64?,
         memory: Memory?,
         swap: Swap?,
+        memoryEvents: MemoryEvents?,
         cpuUsageUsec: UInt64?,
         networkRxBytes: UInt64?,
         networkTxBytes: UInt64?,
@@ -122,6 +147,7 @@ public struct ContainerStats: Sendable, Codable {
         self.memoryLimitBytes = memoryLimitBytes
         self.memory = memory
         self.swap = swap
+        self.memoryEvents = memoryEvents
         self.cpuUsageUsec = cpuUsageUsec
         self.networkRxBytes = networkRxBytes
         self.networkTxBytes = networkTxBytes

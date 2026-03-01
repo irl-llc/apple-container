@@ -294,6 +294,7 @@ public actor SandboxService {
                 memoryLimitBytes: stats.memory?.limitBytes,
                 memory: stats.memory.map { self.buildMemory(from: $0) },
                 swap: stats.memory.map { self.buildSwap(from: $0) },
+                memoryEvents: stats.memoryEvents.map { self.buildMemoryEvents(from: $0) },
                 cpuUsageUsec: stats.cpu?.usageUsec,
                 networkRxBytes: stats.networks?.reduce(0) { $0 + $1.receivedBytes },
                 networkTxBytes: stats.networks?.reduce(0) { $0 + $1.transmittedBytes },
@@ -1432,6 +1433,19 @@ extension SandboxService {
             usageBytes: mem.swapUsageBytes,
             limitBytes: mem.swapLimitBytes,
             availableBytes: available
+        )
+    }
+
+    /// Builds OOM/pressure event counters from cgroup2 memory.events.
+    private nonisolated func buildMemoryEvents(
+        from ev: ContainerStatistics.MemoryEventStatistics
+    ) -> ContainerStats.MemoryEvents {
+        ContainerStats.MemoryEvents(
+            low: ev.low,
+            high: ev.high,
+            max: ev.max,
+            oom: ev.oom,
+            oomKill: ev.oomKill
         )
     }
 }
