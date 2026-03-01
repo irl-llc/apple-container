@@ -18,12 +18,45 @@ import Foundation
 
 /// Statistics for a container suitable for CLI display.
 public struct ContainerStats: Sendable, Codable {
+    /// CRI-compatible memory statistics derived from cgroup2 counters.
+    public struct Memory: Sendable, Codable {
+        /// Total memory usage in bytes (cgroup memory.current).
+        public var usageBytes: UInt64
+        /// Memory limit in bytes (cgroup memory.max).
+        public var limitBytes: UInt64
+        /// Active memory that cannot be reclaimed under pressure.
+        /// Computed as `usageBytes - inactiveFileBytes`.
+        /// The sole metric Kubernetes HPA/VPA uses for autoscaling.
+        public var workingSetBytes: UInt64
+        /// Remaining memory before hitting the limit.
+        /// Computed as `limitBytes - workingSetBytes`.
+        public var availableBytes: UInt64
+        /// Inactive file-backed pages (subtracted from usage to derive working set).
+        public var inactiveFileBytes: UInt64
+
+        public init(
+            usageBytes: UInt64,
+            limitBytes: UInt64,
+            workingSetBytes: UInt64,
+            availableBytes: UInt64,
+            inactiveFileBytes: UInt64
+        ) {
+            self.usageBytes = usageBytes
+            self.limitBytes = limitBytes
+            self.workingSetBytes = workingSetBytes
+            self.availableBytes = availableBytes
+            self.inactiveFileBytes = inactiveFileBytes
+        }
+    }
+
     /// Container ID
     public var id: String
     /// Physical memory usage in bytes
     public var memoryUsageBytes: UInt64?
     /// Memory limit in bytes
     public var memoryLimitBytes: UInt64?
+    /// CRI-compatible memory breakdown including working set.
+    public var memory: Memory?
     /// CPU usage in microseconds
     public var cpuUsageUsec: UInt64?
     /// Network received bytes (sum of all interfaces)
@@ -41,6 +74,7 @@ public struct ContainerStats: Sendable, Codable {
         id: String,
         memoryUsageBytes: UInt64?,
         memoryLimitBytes: UInt64?,
+        memory: Memory?,
         cpuUsageUsec: UInt64?,
         networkRxBytes: UInt64?,
         networkTxBytes: UInt64?,
@@ -51,6 +85,7 @@ public struct ContainerStats: Sendable, Codable {
         self.id = id
         self.memoryUsageBytes = memoryUsageBytes
         self.memoryLimitBytes = memoryLimitBytes
+        self.memory = memory
         self.cpuUsageUsec = cpuUsageUsec
         self.networkRxBytes = networkRxBytes
         self.networkTxBytes = networkTxBytes

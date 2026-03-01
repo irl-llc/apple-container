@@ -51,6 +51,11 @@ class TestCLIStatsCommand: CLITest {
             let numProcesses = try #require(stats[0].numProcesses)
             #expect(memoryUsageBytes > 0, "memory usage should be non-zero")
             #expect(numProcesses >= 1, "should have at least one process")
+
+            let memory = try #require(stats[0].memory, "memory breakdown should be present")
+            #expect(memory.workingSetBytes > 0, "working set should be non-zero")
+            #expect(memory.workingSetBytes <= memory.usageBytes, "working set should not exceed usage")
+            #expect(memory.availableBytes > 0, "available bytes should be non-zero")
         }
     }
 

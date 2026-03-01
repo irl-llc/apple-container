@@ -292,6 +292,7 @@ public actor SandboxService {
                 id: stats.id,
                 memoryUsageBytes: stats.memory?.usageBytes,
                 memoryLimitBytes: stats.memory?.limitBytes,
+                memory: stats.memory.map { self.buildMemory(from: $0) },
                 cpuUsageUsec: stats.cpu?.usageUsec,
                 networkRxBytes: stats.networks?.reduce(0) { $0 + $1.receivedBytes },
                 networkTxBytes: stats.networks?.reduce(0) { $0 + $1.transmittedBytes },
@@ -1400,5 +1401,27 @@ extension SandboxService {
             self.log.error("failed to create bundle", metadata: ["error": "\(error)"])
             throw error
         }
+    }
+
+    /// Builds a CRI-compatible memory breakdown from raw cgroup2 counters.
+    private nonisolated func buildMemory(
+        from mem: ContainerStatistics.MemoryStatistics
+    ) -> ContainerStats.Memory {
+        let workingSet = mem.usageBytes.subtractingClamped(mem.inactiveFile)
+        let available = mem.limitBytes.subtractingClamped(workingSet)
+        return ContainerStats.Memory(
+            usageBytes: mem.usageBytes,
+            limitBytes: mem.limitBytes,
+            workingSetBytes: workingSet,
+            availableBytes: available,
+            inactiveFileBytes: mem.inactiveFile
+        )
+    }
+}
+
+extension UInt64 {
+    /// Subtracts `other`, clamping to zero on underflow.
+    fileprivate func subtractingClamped(_ other: UInt64) -> UInt64 {
+        self > other ? self - other : 0
     }
 }
