@@ -293,6 +293,7 @@ public actor SandboxService {
                 memoryUsageBytes: stats.memory?.usageBytes,
                 memoryLimitBytes: stats.memory?.limitBytes,
                 memory: stats.memory.map { self.buildMemory(from: $0) },
+                swap: stats.memory.map { self.buildSwap(from: $0) },
                 cpuUsageUsec: stats.cpu?.usageUsec,
                 networkRxBytes: stats.networks?.reduce(0) { $0 + $1.receivedBytes },
                 networkTxBytes: stats.networks?.reduce(0) { $0 + $1.transmittedBytes },
@@ -1414,7 +1415,23 @@ extension SandboxService {
             limitBytes: mem.limitBytes,
             workingSetBytes: workingSet,
             availableBytes: available,
-            inactiveFileBytes: mem.inactiveFile
+            inactiveFileBytes: mem.inactiveFile,
+            rssBytes: mem.anon,
+            cacheBytes: mem.cacheBytes,
+            pageFaults: mem.pageFaults,
+            majorPageFaults: mem.majorPageFaults
+        )
+    }
+
+    /// Builds swap statistics from raw cgroup2 counters.
+    private nonisolated func buildSwap(
+        from mem: ContainerStatistics.MemoryStatistics
+    ) -> ContainerStats.Swap {
+        let available = mem.swapLimitBytes.subtractingClamped(mem.swapUsageBytes)
+        return ContainerStats.Swap(
+            usageBytes: mem.swapUsageBytes,
+            limitBytes: mem.swapLimitBytes,
+            availableBytes: available
         )
     }
 }

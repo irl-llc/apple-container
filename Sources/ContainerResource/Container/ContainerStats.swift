@@ -33,19 +33,51 @@ public struct ContainerStats: Sendable, Codable {
         public var availableBytes: UInt64
         /// Inactive file-backed pages (subtracted from usage to derive working set).
         public var inactiveFileBytes: UInt64
+        /// Anonymous (non-file-backed) resident memory in bytes.
+        public var rssBytes: UInt64
+        /// File-backed memory / page cache in bytes.
+        public var cacheBytes: UInt64
+        /// Cumulative minor page faults.
+        public var pageFaults: UInt64
+        /// Cumulative major page faults (required disk I/O).
+        public var majorPageFaults: UInt64
 
         public init(
             usageBytes: UInt64,
             limitBytes: UInt64,
             workingSetBytes: UInt64,
             availableBytes: UInt64,
-            inactiveFileBytes: UInt64
+            inactiveFileBytes: UInt64,
+            rssBytes: UInt64,
+            cacheBytes: UInt64,
+            pageFaults: UInt64,
+            majorPageFaults: UInt64
         ) {
             self.usageBytes = usageBytes
             self.limitBytes = limitBytes
             self.workingSetBytes = workingSetBytes
             self.availableBytes = availableBytes
             self.inactiveFileBytes = inactiveFileBytes
+            self.rssBytes = rssBytes
+            self.cacheBytes = cacheBytes
+            self.pageFaults = pageFaults
+            self.majorPageFaults = majorPageFaults
+        }
+    }
+
+    /// Swap usage statistics derived from cgroup2 counters.
+    public struct Swap: Sendable, Codable {
+        /// Swap space in use in bytes.
+        public var usageBytes: UInt64
+        /// Swap limit in bytes.
+        public var limitBytes: UInt64
+        /// Available swap (`limitBytes - usageBytes`).
+        public var availableBytes: UInt64
+
+        public init(usageBytes: UInt64, limitBytes: UInt64, availableBytes: UInt64) {
+            self.usageBytes = usageBytes
+            self.limitBytes = limitBytes
+            self.availableBytes = availableBytes
         }
     }
 
@@ -57,6 +89,8 @@ public struct ContainerStats: Sendable, Codable {
     public var memoryLimitBytes: UInt64?
     /// CRI-compatible memory breakdown including working set.
     public var memory: Memory?
+    /// Swap usage statistics.
+    public var swap: Swap?
     /// CPU usage in microseconds
     public var cpuUsageUsec: UInt64?
     /// Network received bytes (sum of all interfaces)
@@ -75,6 +109,7 @@ public struct ContainerStats: Sendable, Codable {
         memoryUsageBytes: UInt64?,
         memoryLimitBytes: UInt64?,
         memory: Memory?,
+        swap: Swap?,
         cpuUsageUsec: UInt64?,
         networkRxBytes: UInt64?,
         networkTxBytes: UInt64?,
@@ -86,6 +121,7 @@ public struct ContainerStats: Sendable, Codable {
         self.memoryUsageBytes = memoryUsageBytes
         self.memoryLimitBytes = memoryLimitBytes
         self.memory = memory
+        self.swap = swap
         self.cpuUsageUsec = cpuUsageUsec
         self.networkRxBytes = networkRxBytes
         self.networkTxBytes = networkTxBytes
