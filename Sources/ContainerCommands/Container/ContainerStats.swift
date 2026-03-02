@@ -240,8 +240,10 @@ extension Application {
                     row.append(notAvailable)
                 }
 
-                let memUsageStr = stats2.memoryUsageBytes.map { Self.formatBytes($0) } ?? notAvailable
-                let memLimitStr = stats2.memoryLimitBytes.map { Self.formatBytes($0) } ?? notAvailable
+                let memUsageStr = (stats2.memory?.workingSetBytes ?? stats2.memoryUsageBytes)
+                    .map { Self.formatBytes($0) } ?? notAvailable
+                let memLimitStr = (stats2.memory?.limitBytes ?? stats2.memoryLimitBytes)
+                    .map { Self.formatBytes($0) } ?? notAvailable
                 row.append("\(memUsageStr) / \(memLimitStr)")
 
                 let netRxStr = stats2.networkRxBytes.map { Self.formatBytes($0) } ?? notAvailable
