@@ -61,6 +61,9 @@ class TestCLIStatsCommand: CLITest {
 
             let swap = try #require(stats[0].swap, "swap stats should be present")
             #expect(swap.limitBytes > 0, "swap limit should be non-zero")
+
+            let events = try #require(stats[0].memoryEvents, "memory events should be present")
+            _ = events.oomKill  // verify field exists
         }
     }
 
